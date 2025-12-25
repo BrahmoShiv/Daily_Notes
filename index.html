@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Daily Notes Manager</title>
+    <meta charset="UTF-8">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            padding: 15px;
+        }
+        h2 {
+            text-align: center;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 8px;
+            margin-top: 6px;
+            box-sizing: border-box;
+        }
+        button {
+            margin-top: 8px;
+            padding: 10px;
+            width: 100%;
+            background: #000;
+            color: #fff;
+            border: none;
+            font-size: 16px;
+        }
+        .note {
+            background: #fff;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>Daily Notes Manager</h2>
+
+<input id="title" type="text" placeholder="Note title">
+<textarea id="content" rows="4" placeholder="Note content"></textarea>
+
+<button onclick="saveNote()">Save Note</button>
+
+<div id="notes"></div>
+
+<script>
+    let notes = JSON.parse(localStorage.getItem("notes")) || [];
+
+    function saveNote() {
+        let title = document.getElementById("title").value.trim();
+        let content = document.getElementById("content").value.trim();
+
+        if (title === "" || content === "") {
+            alert("Please fill all fields");
+            return;
+        }
+
+        notes.push({
+            title: title,
+            content: content,
+            time: new Date().toLocaleString()
+        });
+
+        localStorage.setItem("notes", JSON.stringify(notes));
+
+        document.getElementById("title").value = "";
+        document.getElementById("content").value = "";
+
+        showNotes();
+    }
+
+    function showNotes() {
+        let html = "";
+
+        notes.forEach((note, index) => {
+            html += `
+                <div class="note">
+                    <b>${note.title}</b><br>
+                    <small>${note.time}</small>
+                    <p>${note.content}</p>
+                    <button onclick="deleteNote(${index})">Delete</button>
+                </div>
+            `;
+        });
+
+        document.getElementById("notes").innerHTML = html;
+    }
+
+    function deleteNote(index) {
+        notes.splice(index, 1);
+        localStorage.setItem("notes", JSON.stringify(notes));
+        showNotes();
+    }
+
+    showNotes();
+</script>
+
+</body>
+</html>
